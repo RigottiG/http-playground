@@ -1,0 +1,44 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend.Dockerfile
+    ports:
+      - "8080:8080"
+    networks:
+      - http-playground-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend.Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - DOCKER_ENV=true
+    depends_on:
+      - backend
+    networks:
+      - http-playground-net
+
+  example-api:
+    build:
+      context: ./examples/api
+      dockerfile: ../../docker/examples-api.Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - example-data:/app/data
+    networks:
+      - http-playground-net
+
+networks:
+  http-playground-net:
+    driver: bridge
+
+volumes:
+  example-data:
